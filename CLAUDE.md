@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Pixee is a Qt 6 / C++17 image-browser desktop app (qmake project, `Pixee.pro`). It is the successor to the older `Pixie`; the rebuild deliberately avoids Qt's built-in file views/models (`QFileSystemModel` / `QFileDialog`), which behave badly on Windows when browsing internal/network shared drives. All file traversal is therefore done with a hand-written `QAbstractItemModel`.
 
-The `README.md` is the authoritative feature/keyboard list — when adding or changing user-visible behavior, update it.
+The authoritative feature and keyboard lists are `docs/features.md` and `docs/keyboard.md` — when adding or changing user-visible behavior, update them. `README.md` is the short user guide on top: touch it only when a change belongs in its summary bullets or its starter key table.
 
 ### Target display & UI density
 
