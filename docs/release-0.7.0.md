@@ -76,6 +76,12 @@ Both downloads are **unsigned**, so SmartScreen warns on first run
 
 ## Linux and macOS
 
-No prebuilt binaries yet, but Pixee is tested on both. Build it as a Flatpak
-from `packaging/net.dynart.Pixee.yml`, `make install` under a prefix, or
-`qmake && make` on a Mac with Qt 6.6 or later.
+**New: a `.deb` for Linux.** `pixee_0.7.0_amd64.deb` installs on 64-bit
+Ubuntu 24.04, Linux Mint 22, Debian 13 or later with
+`sudo apt install ./pixee_0.7.0_amd64.deb`. It uses the system's Qt 6, so it
+is a 0.4 MB download and apt pulls in what is missing.
+
+On other distributions build it as a Flatpak from
+`packaging/net.dynart.Pixee.yml` or `make install` under a prefix. There is no
+macOS binary yet, but Pixee is tested there: `qmake && make` with Qt 6.6 or
+later.

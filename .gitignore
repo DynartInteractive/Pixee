@@ -50,6 +50,9 @@ Pixee-*-portable.zip
 Pixee-*-portable.tar.gz
 build-portable-work/
 
+# .deb build (scripts/make-deb.sh); the package itself lands in dist/.
+build-deb-work/
+
 # Installer output (Inno Setup compiles the portable into dist\).
 dist/
 

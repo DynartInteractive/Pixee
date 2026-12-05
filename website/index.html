@@ -36,7 +36,7 @@
   <h1>Pixee</h1>
   <p class="tagline">A fast, minimalist image browser for Windows, Linux and macOS.</p>
 
-  <!-- DOWNLOAD LINKS: bump the version in the three hrefs and the two
+  <!-- DOWNLOAD LINKS: bump the version in the three hrefs and the three
        .btn-sub lines when a new release is published. -->
   <div class="downloads" id="download">
     <a class="btn btn-primary"
@@ -49,16 +49,22 @@
       <span class="btn-main">Portable&nbsp;.zip</span>
       <span class="btn-sub">No install &middot; v0.6.0 &middot; 72 MB</span>
     </a>
+    <a class="btn"
+       href="https://github.com/DynartInteractive/Pixee/releases/download/v0.7.0/pixee_0.7.0_amd64.deb">
+      <span class="btn-main">Download .deb Installer</span>
+      <span class="btn-sub">Linux &middot; v0.7.0 &middot; 0.4 MB</span>
+    </a>
   </div>
 
   <p class="fineprint">
     64-bit Windows 10 or later. The builds are <strong>unsigned</strong>, so SmartScreen warns
     on first run — choose <em>More info → Run anyway</em>.
     <br>
-    On Linux, <a href="https://github.com/DynartInteractive/Pixee#linux-flatpak">build a Flatpak</a>
-    or <a href="https://github.com/DynartInteractive/Pixee#-building">build from source</a>;
-    on macOS, build from source — there are no prebuilt binaries for either yet,
-    but Pixee is tested on both.
+    The <code>.deb</code> is for 64-bit Ubuntu 24.04, Linux Mint 22, Debian 13 or later:
+    <code>sudo apt install ./pixee_0.7.0_amd64.deb</code>. On other distributions,
+    <a href="https://github.com/DynartInteractive/Pixee/blob/main/docs/building.md#linux-flatpak">build a Flatpak</a>
+    or <a href="https://github.com/DynartInteractive/Pixee/blob/main/docs/building.md">build from source</a>;
+    on macOS, build from source — there is no prebuilt binary yet, but Pixee is tested there.
     <br>
     <a href="https://github.com/DynartInteractive/Pixee/releases">All releases</a> &middot;
     <a href="https://github.com/DynartInteractive/Pixee">Source on GitHub</a>

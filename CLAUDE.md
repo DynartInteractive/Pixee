@@ -91,6 +91,8 @@ There are tests for the task layer (Copy/Move/Delete/FolderCleanup/Group/Image t
 
 **The sandbox can see the user's real home, and it is not ours to write to.** `--filesystem=host` means `QDir::homePath()` inside the sandbox is the actual `/home/<user>`, so anything that reaches back there is touching a *different* installation's data. The thumbnail-cache migration learned this the hard way: `_setUpUserFolder` renamed `~/.pixee/thumbnails.s3db` into the app's data dir, and the first flatpak run silently stole the native install's 24 MB cache. It copies inside a sandbox and renames outside one (`Config::isSandboxed()`). Apply the same rule to anything else that ever reads or writes a legacy host path. The full runbook — local build, lint, release tagging, submission — is `docs/flatpak.md`.
 
+**The `.deb`** (`scripts/make-deb.sh` → `dist/pixee_<ver>_<arch>.deb`, see `docs/building.md`) is a system-Qt binary package for manual download from the GitHub release — no `debian/` tree, no bundled Qt. It stages the same `make install` with `PREFIX=/usr`, so a file added to the `unix` install block reaches it automatically; a new **runtime-loaded** Qt plugin does not (`dpkg-shlibdeps` only sees linked libraries) and has to be added to the script's `DEPENDS`/`RECOMMENDS` by hand. Build it on the oldest supported release (Ubuntu 24.04 / Mint 22, Qt 6.4) with the distro's `qmake6`. The package name is lowercase `pixee`; the binary stays `/usr/bin/Pixee`.
+
 ## Architecture
 
 `main.cpp` constructs a single `Pixee` facade (`Pixee.cpp`), which owns the `QApplication`, `Config`, `Theme`, `ThumbnailCache`, `TaskManager`, and `MainWindow`. `MainWindow::create()` is where all the wiring lives.

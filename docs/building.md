@@ -82,6 +82,27 @@ scripts/make-portable.sh            # --help for options
 Produces the self-contained `Pixee-portable/` folder plus `Pixee-<ver>-portable.tar.gz`. There is no `windeployqt` on Linux, so the script does the deploy itself: it walks the binary's shared-library dependencies, bundles everything that isn't part of a base Linux system into `lib/`, copies the Qt plugins the app actually uses into `plugins/` (image formats, the SQLite driver behind the thumbnail cache, the xcb/wayland platform plugins), and repeats the walk over those plugins.
 
 Run it with either `./Pixee` (the binary carries an `$ORIGIN/lib` RPATH) or `./Pixee.sh` (a launcher that sets `LD_LIBRARY_PATH`/`QT_PLUGIN_PATH`). The GL, X11, glib and fontconfig stacks are deliberately **not** bundled — those must come from the host to work with its drivers.
+
+## Linux: .deb
+
+```sh
+sudo apt install dpkg-dev           # on top of the build packages above
+scripts/make-deb.sh                 # --help for options
+```
+
+Produces `dist/pixee_<ver>_<arch>.deb`, the package attached to GitHub releases. It is the opposite trade to the portable: **no Qt is bundled**, the package depends on the distro's Qt 6, so it is under 1 MB and Qt is updated by apt. The script runs `Pixee.pro`'s own `make install` with `PREFIX=/usr` into a staging root, lets `dpkg-shlibdeps` work out the library dependencies, and adds by hand the ones Qt only loads at runtime (the SQLite driver and platform plugins as `Depends`; the image-format, SVG, Wayland and GTK-theme plugins as `Recommends`).
+
+**Build it on the oldest release you want to support.** The dependency versions come from the build machine, so a package built on Ubuntu 24.04 / Mint 22 (Qt 6.4) installs there and on anything newer, including Debian 13; one built on a newer release will refuse to install on 24.04. It must be built with the distro's `qmake6`, not a Qt from the online installer.
+
+Install and remove:
+
+```sh
+sudo apt install ./dist/pixee_<ver>_amd64.deb
+sudo apt remove pixee
+```
+
+It is a binary package for manual download, not a Debian source package: there is no `debian/` tree, and it is not meant for a PPA or the Debian archive. Exiv2 is not linked, so the metadata panel shows the Qt-only basics plus embedded text chunks.
+
 ## Linux: Flatpak
 
 ```sh
