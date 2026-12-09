@@ -25,11 +25,12 @@ folder's contents up — there is no CNAME file because that is a GitHub Pages
 mechanism and this is not GitHub Pages.
 
 ```sh
-rsync -av --delete website/ <user>@<host>:/var/www/pixee.cc/
+rsync -av --delete website/ <user>@<host>:/var/www/pixee.dynart.net/
 ```
 
-(The docroot path is whatever the `pixee.dynart.net` vhost points at — it was
-`/var/www/pixee.cc/` before the domains were swapped and may not have moved.)
+(`/var/www/pixee.dynart.net/` is the docroot of the `pixee.dynart.net` vhost.
+The older `/var/www/pixee.cc/` still exists on the server but belongs to the
+redirecting alias — uploading there changes nothing visible.)
 
 ## Feature images
 
