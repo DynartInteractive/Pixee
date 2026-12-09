@@ -5,6 +5,15 @@ on [Keep a Changelog](https://keepachangelog.com/), and the project follows
 [Semantic Versioning](https://semver.org/) (pre-1.0: features bump the minor,
 fixes bump the patch).
 
+## [Unreleased]
+
+### Added
+
+- **`Home` / `End` / `PgUp` / `PgDn` in the viewer.** `Home` and `End` jump to
+  the first and last image of the folder, `PgUp` and `PgDn` move 10 images at
+  a time, stopping at the ends. Like `←` / `→`, they ask about an unsaved edit
+  first.
+
 ## [0.7.0] — 2026-11-10
 
 ### Added

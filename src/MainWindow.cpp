@@ -161,6 +161,12 @@ void MainWindow::create() {
                      this, &MainWindow::viewerPrev);
     QObject::connect(_viewerWidget, &ViewerWidget::nextRequested,
                      this, &MainWindow::viewerNext);
+    QObject::connect(_viewerWidget, &ViewerWidget::firstRequested,
+                     this, [this]() { viewerGoTo(0); });
+    QObject::connect(_viewerWidget, &ViewerWidget::lastRequested,
+                     this, [this]() { viewerGoTo(_viewerImagePaths.size() - 1); });
+    QObject::connect(_viewerWidget, &ViewerWidget::jumpRequested,
+                     this, [this](int delta) { viewerGoTo(_viewerIndex + delta); });
     // An edit op marking the image dirty re-enables File → Save.
     QObject::connect(_viewerWidget, &ViewerWidget::modifiedChanged,
                      this, [this](bool) { updateSaveActions(); });
@@ -2519,6 +2525,14 @@ void MainWindow::viewerNext() {
     if (_viewerIndex < 0 || _viewerIndex + 1 >= _viewerImagePaths.size()) return;
     if (!maybeDiscardEdits()) return;   // pending edit → Save / Discard / Cancel
     showViewerImageAt(_viewerIndex + 1);
+}
+
+void MainWindow::viewerGoTo(int index) {
+    if (_viewerIndex < 0 || _viewerImagePaths.isEmpty()) return;
+    index = qBound(0, index, int(_viewerImagePaths.size()) - 1);
+    if (index == _viewerIndex) return;   // already at that end
+    if (!maybeDiscardEdits()) return;    // pending edit → Save / Discard / Cancel
+    showViewerImageAt(index);
 }
 
 bool MainWindow::inViewer() const {

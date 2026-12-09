@@ -22,6 +22,8 @@
 | Shortcut | Action |
 |---|---|
 | `←` / `→` | Previous / next image |
+| `Home` / `End` | First / last image in the folder |
+| `PgUp` / `PgDn` | Jump 10 images back / forward |
 | Mouse wheel | Previous / next image (or zoom — Settings → Viewer swaps the two) |
 | `Ctrl` + Mouse wheel | Zoom in / out (or previous / next, when swapped) |
 | `+` / `-` | Zoom in / out |

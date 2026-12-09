@@ -92,6 +92,8 @@ private slots:
     void dismissViewer();
     void viewerPrev();
     void viewerNext();
+    // Home / End / PgUp / PgDn: show the image at `index`, clamped to the list.
+    void viewerGoTo(int index);
     void navigateUp();
     void onImageLoaded(QString path, QImage image);
     void onImageLoadFailed(QString path);

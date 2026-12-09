@@ -149,6 +149,11 @@ signals:
     void dismissed();
     void prevRequested();
     void nextRequested();
+    // Home / End / PgUp / PgDn. `jumpRequested` carries a signed image count;
+    // the receiver clamps it to the folder's ends.
+    void firstRequested();
+    void lastRequested();
+    void jumpRequested(int delta);
     // Emitted when the dirty flag flips (see isModified()).
     void modifiedChanged(bool modified);
     // Emitted when crop mode is entered (true) or left (false).

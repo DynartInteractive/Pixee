@@ -922,6 +922,11 @@ void ViewerWidget::setZoomPercent(int pct) {
     }
 }
 
+// PgUp / PgDn step. The list pages by a screenful of cells, which is 8 at the
+// 1280x720 baseline with 256 px cells and ~30 with 128 px ones; the viewer has
+// no screenful, so it takes a fixed step in that range.
+static constexpr int kPageStep = 10;
+
 void ViewerWidget::keyPressEvent(QKeyEvent* event) {
     // Crop mode owns the keyboard: Enter applies, Esc cancels, and everything
     // else is swallowed so navigation / zoom keys don't fire mid-crop.
@@ -989,6 +994,22 @@ void ViewerWidget::keyPressEvent(QKeyEvent* event) {
         return;
     case Qt::Key_Right:
         emit nextRequested();
+        event->accept();
+        return;
+    case Qt::Key_Home:
+        emit firstRequested();
+        event->accept();
+        return;
+    case Qt::Key_End:
+        emit lastRequested();
+        event->accept();
+        return;
+    case Qt::Key_PageUp:
+        emit jumpRequested(-kPageStep);
+        event->accept();
+        return;
+    case Qt::Key_PageDown:
+        emit jumpRequested(kPageStep);
         event->accept();
         return;
     case Qt::Key_Plus:
