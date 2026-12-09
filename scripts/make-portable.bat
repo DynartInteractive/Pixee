@@ -83,6 +83,13 @@ if errorlevel 1 (
     goto :error
 )
 
+REM ---- Sanity: 64-bit MSVC environment? ------------------------------------
+REM The Qt kit is 64-bit only. The plain "Developer Command Prompt" and the x86
+REM Native Tools prompt both target x86, which compiles for minutes and then
+REM dies at link with ~1900 unresolved externals (LNK4272 machine type x64 vs
+REM x86). vcvars sets VSCMD_ARG_TGT_ARCH, so refuse up front instead.
+if not defined KIT_IS_MINGW if /i not "%VSCMD_ARG_TGT_ARCH%"=="x64" goto :wrongarch
+
 REM ---- Clean previous artifacts ---------------------------------------------
 if exist "%WORK_DIR%" rmdir /s /q "%WORK_DIR%"
 if exist "%OUT_DIR%"  rmdir /s /q "%OUT_DIR%"
@@ -222,6 +229,12 @@ echo(
 echo Tip: test it where Qt is NOT on PATH to confirm it is self-contained.
 endlocal
 exit /b 0
+
+:wrongarch
+echo ERROR: this is not a 64-bit MSVC environment ^(target: "%VSCMD_ARG_TGT_ARCH%"^).
+echo   Run this from the "x64 Native Tools Command Prompt for VS 2022",
+echo   not the plain Developer Command Prompt or the x86 one.
+goto :error
 
 :error
 echo(

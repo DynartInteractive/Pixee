@@ -22,7 +22,7 @@
 
 ## ⬇️ Download
 
-**Windows** — [**Installer** (`Pixee-0.6.0-setup.exe`)](https://github.com/DynartInteractive/Pixee/releases/download/v0.6.0/Pixee-0.6.0-setup.exe) · [**Portable** (`Pixee-0.6.0-portable.zip`)](https://github.com/DynartInteractive/Pixee/releases/download/v0.6.0/Pixee-0.6.0-portable.zip)
+**Windows** — [**Installer** (`Pixee-0.7.0-setup.exe`)](https://github.com/DynartInteractive/Pixee/releases/download/v0.7.0/Pixee-0.7.0-setup.exe) · [**Portable** (`Pixee-0.7.0-portable.zip`)](https://github.com/DynartInteractive/Pixee/releases/download/v0.7.0/Pixee-0.7.0-portable.zip)
 
 The installer adds Pixee to Explorer's **Open with…**; the portable is a folder — unzip and run `Pixee.exe`. Both are **unsigned** for now, so SmartScreen warns on first run (*More info → Run anyway*).
 
