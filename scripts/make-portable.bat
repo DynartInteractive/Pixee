@@ -21,14 +21,16 @@ REM  MinGW kits build with mingw32-make and self-contain the compiler runtime.
 REM  MSVC kits need nmake, so run this from an "x64 Native Tools Command Prompt
 REM  for VS" (or after vcvars64.bat) so nmake and cl are on PATH.
 REM
-REM  HEIC / AVIF / PSD / XCF: bundled automatically ON MSVC BUILDS ONLY, from
-REM  the prebuilt DLLs in thirdparty\imageformats\ (see the README there). The
-REM  kimg_*.dll plugins link Qt6-MSVC and won't load into a MinGW build, so a
-REM  MinGW portable is WebP-only. Build with the msvc2022_64 kit for HEIC/AVIF.
+REM  WebP, AVIF, HEIC and PSD are REQUIRED: the build fails if the portable
+REM  would lack any of them (see "Required image formats" in CLAUDE.md).
+REM  HEIC / AVIF / PSD / XCF come from the prebuilt DLLs in
+REM  thirdparty\imageformats\ (see the README there); WebP from Qt's own
+REM  "Qt Image Formats" component. The kimg_*.dll plugins link Qt6-MSVC and
+REM  won't load into a MinGW build, so a MinGW kit is refused up front.
 REM ===========================================================================
 
 REM ---- Config (edit these defaults if your Qt lives elsewhere) --------------
-set "QT_KIT=C:\Qt\6.11.1\mingw_64"
+set "QT_KIT=C:\Qt\6.11.1\msvc2022_64"
 set "MINGW_TOOLS=C:\Qt\Tools\mingw1310_64\bin"
 REM Prebuilt HEIC/AVIF/PSD/XCF plugins + codecs (codecs\ and plugins\ subdirs).
 set "EXTRA_FORMATS_DIR=%~dp0..\thirdparty\imageformats"
@@ -60,6 +62,11 @@ REM image-format bundling further down.
 set "KIT_IS_MINGW="
 echo %QT_KIT% | find /i "mingw" >nul
 if not errorlevel 1 set "KIT_IS_MINGW=1"
+
+REM Refuse what cannot produce a complete portable before spending a build on
+REM it: the required-format plugins are MSVC-only and must be in the repo.
+if defined KIT_IS_MINGW goto :mingw_refused
+if not exist "%EXTRA_FORMATS_DIR%\plugins\kimg_heif.dll" goto :formats_dir_missing
 
 if defined KIT_IS_MINGW (
     set "MAKE_TOOL=mingw32-make"
@@ -175,20 +182,11 @@ REM The kimg_*.dll plugins link Qt6-MSVC, so they only load into an MSVC build.
 REM Plugins go into imageformats\ next to Qt's own; their codec DLLs go next to
 REM Pixee.exe (the app dir is on the plugin dependency search path).
 echo [4/4] Extra image formats (HEIC/AVIF/PSD/XCF)...
-if defined KIT_IS_MINGW (
-    echo   Skipped: MinGW build - kimg plugins are MSVC-only. WebP-only portable.
-    goto :after_extra
-)
-if not exist "%EXTRA_FORMATS_DIR%\plugins" (
-    echo   Skipped: %EXTRA_FORMATS_DIR% not found. WebP-only portable.
-    goto :after_extra
-)
 copy /Y "%EXTRA_FORMATS_DIR%\plugins\kimg_*.dll" "%OUT_DIR%\imageformats\" >nul
 if errorlevel 1 goto :error
 copy /Y "%EXTRA_FORMATS_DIR%\codecs\*.dll" "%OUT_DIR%\" >nul
 if errorlevel 1 goto :error
 echo   Bundled kimg plugins + codec DLLs.
-:after_extra
 
 REM ---- Exiv2 metadata backend (only if built with PIXEE_HAVE_EXIV2) ---------
 REM exiv2.dll (+ any dependency DLLs) must sit next to Pixee.exe for the
@@ -212,6 +210,16 @@ if exist "%EXIV2_BIN%\exiv2.dll" (
 )
 :after_exiv2_bundle
 
+REM ---- Required image formats (see "Required image formats" in CLAUDE.md) --
+REM Every build must read WebP, AVIF, HEIC and PSD. Checked on the finished
+REM folder, before zipping, so an incomplete portable never gets packaged.
+set "FORMATS_MISSING="
+if not exist "%OUT_DIR%\imageformats\qwebp.dll"     set "FORMATS_MISSING=1" & echo   MISSING: WebP - install "Qt Image Formats" for this kit in the Qt Maintenance Tool.
+if not exist "%OUT_DIR%\imageformats\kimg_avif.dll" set "FORMATS_MISSING=1" & echo   MISSING: AVIF - kimg_avif.dll not bundled.
+if not exist "%OUT_DIR%\imageformats\kimg_heif.dll" set "FORMATS_MISSING=1" & echo   MISSING: HEIC - kimg_heif.dll not bundled.
+if not exist "%OUT_DIR%\imageformats\kimg_psd.dll"  set "FORMATS_MISSING=1" & echo   MISSING: PSD - kimg_psd.dll not bundled.
+if defined FORMATS_MISSING goto :formats_missing
+
 REM ---- Zip it up (tar ships with Windows 10 1803+) --------------------------
 where tar >nul 2>&1
 if not errorlevel 1 (
@@ -234,6 +242,23 @@ exit /b 0
 echo ERROR: this is not a 64-bit MSVC environment ^(target: "%VSCMD_ARG_TGT_ARCH%"^).
 echo   Run this from the "x64 Native Tools Command Prompt for VS 2022",
 echo   not the plain Developer Command Prompt or the x86 one.
+goto :error
+
+:mingw_refused
+echo ERROR: "%QT_KIT%" is a MinGW kit.
+echo   Pixee must read WebP, AVIF, HEIC and PSD, and the AVIF / HEIC / PSD
+echo   plugins only load into an MSVC build. Use the msvc2022_64 kit.
+goto :error
+
+:formats_dir_missing
+echo ERROR: required image-format plugins not found in
+echo   %EXTRA_FORMATS_DIR%\plugins
+echo   They are checked into the repo; see thirdparty\imageformats\README.md.
+goto :error
+
+:formats_missing
+echo ERROR: the portable lacks a required image format - see MISSING above.
+echo   Every Pixee build must read WebP, AVIF, HEIC and PSD.
 goto :error
 
 :error

@@ -9,6 +9,13 @@ fixes bump the patch).
 
 ### Added
 
+- **AVIF, HEIC and PSD in the `.deb`.** The Linux package now opens `.avif`,
+  `.heic` / `.heif` and Photoshop `.psd` / `.psb` files without any extra setup, and WebP support is a hard
+  dependency instead of a recommendation. Ubuntu 24.04 and Mint 22 have no
+  Qt 6 plugin for these formats, so the package carries its own three, built
+  from `thirdparty/imageformats-src` and kept in a private folder
+  (`/usr/lib/pixee/plugins`).
+
 - **`Home` / `End` / `PgUp` / `PgDn` in the viewer.** `Home` and `End` jump to
   the first and last image of the folder, `PgUp` and `PgDn` move 10 images at
   a time, stopping at the ends. Like `←` / `→`, they ask about an unsaved edit

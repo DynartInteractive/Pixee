@@ -1,5 +1,6 @@
 #include "Pixee.h"
 #include <QCoreApplication>
+#include <QDir>
 #include <QGuiApplication>
 #include <QIcon>
 #include <QImageReader>
@@ -38,6 +39,15 @@ Pixee::Pixee(int argc, char** argv) : _argc(argc) {
     // Windows: a Pixee drag must reach other apps as a plain file list; see
     // DragPaths.h. Needs the application's mime registry, hence here.
     DragPaths::installNativeConverter();
+
+    // Image-format plugins the package ships itself (AVIF and HEIC in the
+    // .deb, see thirdparty/imageformats-src). They live in a directory of
+    // our own rather than Qt's, so the package can never collide with a
+    // distro package that installs a plugin of the same name. Must precede
+    // the first QImageReader use (Config reads the format list).
+    const QString bundledPlugins = QDir::cleanPath(
+        QCoreApplication::applicationDirPath() + QStringLiteral("/../lib/pixee/plugins"));
+    if (QDir(bundledPlugins).exists()) QCoreApplication::addLibraryPath(bundledPlugins);
 
     // X11 and Windows read the icon off the window, so set it there too.
     // fromTheme picks up the installed hicolor icon; the qrc copy covers the

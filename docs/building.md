@@ -20,22 +20,25 @@ No rebuild is needed: Pixee derives its extension list from
 `QImageReader::supportedImageFormats()` at startup, so restarting the app is enough.
 The `Supported image formats:` line it logs on launch tells you what was picked up.
 
-**AVIF** has no Qt 6 package in Debian or Ubuntu (`qt5-avif-image-plugin` and
-`kimageformat-plugins` are both Qt 5, so a Qt 6 build will not load them). Build
-[`qt-avif-image-plugin`](https://github.com/novomesk/qt-avif-image-plugin) instead —
-it ships a qmake project, so no CMake or KDE build tooling is required:
+**AVIF, HEIC and PSD** have no Qt 6 package on Ubuntu 24.04 / Mint 22
+(`qt5-avif-image-plugin` and `kimageformat-plugins` are both Qt 5, so a Qt 6 build
+will not load them). The plugin sources are vendored in
+[`thirdparty/imageformats-src`](../thirdparty/imageformats-src/README.md) with plain
+qmake projects, so no CMake or KDE build tooling is required:
 
 ```sh
-sudo apt install libavif-dev
-git clone --depth 1 https://github.com/novomesk/qt-avif-image-plugin.git
-cd qt-avif-image-plugin
-qmake6 qt-avif-image-plugin.pro && make
+sudo apt install libavif-dev libheif-dev libheif-plugin-libde265
+mkdir build-imageformats && cd build-imageformats
+qmake6 ../thirdparty/imageformats-src/imageformats.pro
+make
 sudo make install
 ```
 
-Invoke `qmake6` directly as shown — the bundled `build_libqavif_dynamic.sh` looks for
-`qmake` / `qmake5` and fails where the Qt 6 binary is named `qmake6`. `make install`
-writes `libqavif.so` into the same system `qt6/plugins/imageformats` directory apt uses.
+`make install` writes `libqavif.so`, `libkimg_heif.so` and `libkimg_psd.so` into the plugin directory of
+**the Qt that qmake belongs to**, and it has to be the Qt Pixee runs on. For a Qt from
+the online installer use its own qmake (`~/Qt/6.11.1/gcc_64/bin/qmake`); the plugins
+then land under `~/Qt/...` and `make install` needs no sudo. The `.deb` does all of
+this itself, see below.
 
 ## Other platforms
 
@@ -69,6 +72,8 @@ Both the app `.exe` and `setup.exe` carry the app icon, generated from the same 
 Two independent plugin sets, both **MSVC-only** — the kit must be `msvc2022_64`, as these plugins won't load into a MinGW build:
 
 - **HEIC/HEIF, AVIF, PSD, XCF** — prebuilt KDE [kimageformats](https://invent.kde.org/frameworks/kimageformats) plugins are committed in [`thirdparty\imageformats\`](../thirdparty/imageformats/README.md). `make-portable.bat` bundles them **automatically** on an MSVC build (plugins → `imageformats\`, codec DLLs → next to `Pixee.exe`). No extra step — just build with the MSVC kit as above.
+
+**WebP, AVIF, HEIC and PSD are required.** `make-portable.bat` refuses a MinGW kit and fails if the finished folder lacks any of the four plugins, so a missing *Qt Image Formats* component stops the build instead of producing a portable without WebP.
 - **WebP** (plus TIFF, TGA, ICNS, …) — Qt's own *Qt Image Formats* add-on, which is **not installed by default**. Add it once via the Qt Maintenance Tool → *Add or remove components* → **Qt 6.11.1 → MSVC 2022 64-bit → Qt Image Formats**. `windeployqt` then bundles `qwebp.dll` into the portable automatically on the next build.
 
 To regenerate the prebuilt kimageformats plugins from source (e.g. after upgrading Qt), see [`docs/windows-extra-image-formats.md`](windows-extra-image-formats.md).
@@ -86,11 +91,13 @@ Run it with either `./Pixee` (the binary carries an `$ORIGIN/lib` RPATH) or `./P
 ## Linux: .deb
 
 ```sh
-sudo apt install dpkg-dev           # on top of the build packages above
+sudo apt install dpkg-dev libavif-dev libheif-dev   # on top of the build packages above
 scripts/make-deb.sh                 # --help for options
 ```
 
-Produces `dist/pixee_<ver>_<arch>.deb`, the package attached to GitHub releases. It is the opposite trade to the portable: **no Qt is bundled**, the package depends on the distro's Qt 6, so it is under 1 MB and Qt is updated by apt. The script runs `Pixee.pro`'s own `make install` with `PREFIX=/usr` into a staging root, lets `dpkg-shlibdeps` work out the library dependencies, and adds by hand the ones Qt only loads at runtime (the SQLite driver and platform plugins as `Depends`; the image-format, SVG, Wayland and GTK-theme plugins as `Recommends`).
+Produces `dist/pixee_<ver>_<arch>.deb`, the package attached to GitHub releases. It is the opposite trade to the portable: **no Qt is bundled**, the package depends on the distro's Qt 6, so it is under 1 MB and Qt is updated by apt. The script runs `Pixee.pro`'s own `make install` with `PREFIX=/usr` into a staging root, lets `dpkg-shlibdeps` work out the library dependencies, and adds by hand the ones Qt only loads at runtime (the SQLite driver, the platform plugins, Qt's image-format pack for WebP and libheif's HEVC decoder as `Depends`; the SVG, Wayland and GTK-theme plugins as `Recommends`).
+
+**WebP, AVIF, HEIC and PSD work out of the box** (the four formats every release must read). WebP comes from the distro's `qt6-image-formats-plugins`. AVIF, HEIC and PSD have no Qt 6 package on Ubuntu 24.04 / Mint 22, so the script builds the three plugins in [`thirdparty/imageformats-src`](../thirdparty/imageformats-src/README.md) and ships them in `/usr/lib/pixee/plugins`, a private directory Pixee adds to Qt's plugin path at startup. Building the package therefore also needs `libavif-dev` and `libheif-dev`.
 
 **Build it on the oldest release you want to support.** The dependency versions come from the build machine, so a package built on Ubuntu 24.04 / Mint 22 (Qt 6.4) installs there and on anything newer, including Debian 13; one built on a newer release will refuse to install on 24.04. It must be built with the distro's `qmake6`, not a Qt from the online installer.
 

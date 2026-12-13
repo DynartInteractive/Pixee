@@ -29,8 +29,13 @@
 #  `make install` with PREFIX=/usr into a staging root, so the .deb, the
 #  Flatpak and a hand-run `make install` all place the same files.
 #
+#  AVIF, HEIC and PSD have no Qt 6 plugin package on Ubuntu 24.04 / Mint 22, so
+#  the package carries its own: thirdparty/imageformats-src is built here and
+#  installed under /usr/lib/pixee/plugins, a directory Pixee adds to Qt's
+#  plugin search path itself (see Pixee.cpp).
+#
 #  Needs: build-essential qt6-base-dev qt6-base-dev-tools qt6-l10n-tools
-#         dpkg-dev (for dpkg-shlibdeps)
+#         libavif-dev libheif-dev dpkg-dev (for dpkg-shlibdeps)
 # ===========================================================================
 
 set -euo pipefail
@@ -47,7 +52,7 @@ for arg in "$@"; do
         --jobs=*)       JOBS="${arg#*=}" ;;
         --maintainer=*) MAINTAINER="${arg#*=}" ;;
         --keep-work)    KEEP_WORK=1 ;;
-        -h|--help)      sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help)      sed -n '2,39p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *)              echo "ERROR: unknown option '$arg' (try --help)" >&2; exit 1 ;;
     esac
 done
@@ -133,6 +138,32 @@ for f in "share/applications/$APP_ID.desktop" \
 done
 strip --strip-unneeded "$BIN"
 
+# Bundled image-format plugins (AVIF, HEIC, PSD) -- with WebP, the formats
+# every release must read (see "Required image formats" in CLAUDE.md). Built with the same qmake as the
+# app, into Pixee's private plugin directory rather than Qt's own.
+echo "      image-format plugins..."
+PLUGIN_BUILD="$WORK_DIR/imageformats"
+PLUGIN_DIR="$STAGE/usr/lib/pixee/plugins/imageformats"
+mkdir -p "$PLUGIN_BUILD"
+( cd "$PLUGIN_BUILD" \
+    && "$QMAKE_BIN" "$REPO_ROOT/thirdparty/imageformats-src/imageformats.pro" \
+        "PLUGINDIR=/usr/lib/pixee/plugins" >/dev/null \
+    && make -j"$JOBS" >/dev/null \
+    && make install INSTALL_ROOT="$STAGE" >/dev/null ) \
+    || die "image-format plugin build failed (need libavif-dev and libheif-dev)"
+PLUGINS=()
+for p in libqavif.so libkimg_heif.so libkimg_psd.so; do
+    [ -f "$PLUGIN_DIR/$p" ] || die "staged plugin missing: $p"
+    strip --strip-unneeded "$PLUGIN_DIR/$p"
+    PLUGINS+=("$PLUGIN_DIR/$p")
+done
+for l in avif heif psd; do
+    install -D -m 644 "$REPO_ROOT/thirdparty/imageformats-src/$l/LICENSE" \
+        "$STAGE/usr/share/doc/$PKG/LICENSE.$l-plugin"
+done
+install -D -m 644 "$REPO_ROOT/thirdparty/imageformats-src/psd/LICENSE.BSD-3-Clause" \
+    "$STAGE/usr/share/doc/$PKG/LICENSE.psd-plugin.BSD-3-Clause"
+
 # Debian wants the licence at this exact path.
 DOC_DIR="$STAGE/usr/share/doc/$PKG"
 mkdir -p "$DOC_DIR"
@@ -164,7 +195,7 @@ echo "[4/5] dependencies..."
 mkdir -p "$WORK_DIR/debian"
 printf 'Source: %s\n\nPackage: %s\nArchitecture: any\n' "$PKG" "$PKG" \
     > "$WORK_DIR/debian/control"
-SHLIBS="$( cd "$WORK_DIR" && dpkg-shlibdeps -O "$BIN" 2>/dev/null \
+SHLIBS="$( cd "$WORK_DIR" && dpkg-shlibdeps -O "$BIN" "${PLUGINS[@]}" 2>/dev/null \
     | sed -n 's/^shlibs:Depends=//p' )"
 [ -n "$SHLIBS" ] || die "dpkg-shlibdeps produced no dependencies."
 
@@ -172,13 +203,17 @@ SHLIBS="$( cd "$WORK_DIR" && dpkg-shlibdeps -O "$BIN" 2>/dev/null \
 #   libqt6sql6-sqlite  the thumbnail cache; without the driver every thumbnail
 #                      is regenerated on every run
 #   qt6-qpa-plugins    the xcb platform plugin -- no window without it
+#   qt6-image-formats-plugins  WebP (also TIFF, TGA, ICNS, MNG, WBMP)
+#   libheif-plugin-libde265    the HEVC decoder libheif loads for .heic; the
+#                              bundled plugin links libheif only, and without
+#                              a decoder it lists HEIC and opens none
+# (libavif and libheif themselves come from dpkg-shlibdeps via the plugins.)
 # Recommends are installed by default but may be removed:
-#   qt6-image-formats-plugins  WebP, TIFF, TGA, ICNS, MNG, WBMP
 #   libqt6svg6                 SVG (ships the imageformats/libqsvg.so plugin)
 #   qt6-wayland                native Wayland sessions
 #   qt6-gtk-platformtheme      native file dialogs / fonts on GTK desktops
-DEPENDS="$SHLIBS, libqt6sql6-sqlite, qt6-qpa-plugins"
-RECOMMENDS="qt6-image-formats-plugins, libqt6svg6, qt6-wayland, qt6-gtk-platformtheme"
+DEPENDS="$SHLIBS, libqt6sql6-sqlite, qt6-qpa-plugins, qt6-image-formats-plugins, libheif-plugin-libde265"
+RECOMMENDS="libqt6svg6, qt6-wayland, qt6-gtk-platformtheme"
 
 mkdir -p "$STAGE/DEBIAN"
 INSTALLED_KB="$(du -sk --exclude=DEBIAN "$STAGE" | cut -f1)"
