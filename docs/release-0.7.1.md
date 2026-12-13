@@ -1,6 +1,6 @@
 # Pixee 0.7.1
 
-A small release for Linux: the `.deb` now opens **AVIF, HEIC and Photoshop
+A small release, mostly for Linux: the `.deb` now opens **AVIF, HEIC and Photoshop
 files** out of the box, the way the Windows builds already do. Plus four keys
 in the viewer.
 
@@ -31,9 +31,11 @@ Mint 22, Debian 13 or later with `sudo apt install ./pixee_0.7.1_amd64.deb`.
 It uses the system's Qt 6, so it is a 0.5 MB download and apt pulls in what is
 missing.
 
-**Windows:** there is no 0.7.1 build yet. The
-[0.7.0 installer and portable](https://github.com/DynartInteractive/Pixee/releases/tag/v0.7.0)
-already read all four formats; what they lack is the four viewer keys.
+**Windows:** `Pixee-0.7.1-setup.exe` (installer) and
+`Pixee-0.7.1-portable.zip` for 64-bit Windows 10 or later. The Windows builds
+already read all four formats; what is new for them is the four viewer keys.
+Both are **unsigned**, so SmartScreen warns on first run
+(*More info → Run anyway*).
 
 On other distributions build it as a Flatpak from
 `packaging/net.dynart.Pixee.yml` or `make install` under a prefix.
