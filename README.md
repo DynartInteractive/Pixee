@@ -26,7 +26,7 @@
 
 The installer adds Pixee to Explorer's **Open with…**; the portable is a folder — unzip and run `Pixee.exe`. Both are **unsigned** for now, so SmartScreen warns on first run (*More info → Run anyway*).
 
-**Linux** — [**`.deb`** (`pixee_0.7.0_amd64.deb`)](https://github.com/DynartInteractive/Pixee/releases/download/v0.7.0/pixee_0.7.0_amd64.deb) for 64-bit Ubuntu 24.04, Linux Mint 22, Debian 13 or later. Install it with `sudo apt install ./pixee_0.7.0_amd64.deb`; it uses the system's Qt 6, which apt pulls in. On other distributions you can [build a Flatpak](docs/building.md#linux-flatpak) in three commands, or [build from source](docs/building.md). Pixee is not on Flathub yet.
+**Linux** — [**`.deb`** (`pixee_0.7.1_amd64.deb`)](https://github.com/DynartInteractive/Pixee/releases/download/v0.7.1/pixee_0.7.1_amd64.deb) for 64-bit Ubuntu 24.04, Linux Mint 22, Debian 13 or later. Install it with `sudo apt install ./pixee_0.7.0_amd64.deb`; it uses the system's Qt 6, which apt pulls in. On other distributions you can [build a Flatpak](docs/building.md#linux-flatpak) in three commands, or [build from source](docs/building.md). Pixee is not on Flathub yet.
 
 **macOS** — no ready-made download yet; [build from source](docs/building.md).
 

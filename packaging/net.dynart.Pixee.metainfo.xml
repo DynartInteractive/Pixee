@@ -98,6 +98,20 @@
   </recommends>
 
   <releases>
+    <release version="0.7.1" date="2026-12-13">
+      <description>
+        <p>
+          The .deb package now opens AVIF, HEIC and Photoshop (PSD) files
+          with no extra setup, and WebP support is a dependency rather than
+          a recommendation.
+        </p>
+        <p>
+          In the viewer, Home and End jump to the first and last image of
+          the folder, and PgUp and PgDn move ten images at a time.
+        </p>
+      </description>
+      <url type="details">https://github.com/DynartInteractive/Pixee/releases/tag/v0.7.1</url>
+    </release>
     <release version="0.7.0" date="2026-11-10">
       <description>
         <p>
